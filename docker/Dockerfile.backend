@@ -1,0 +1,60 @@
+# --- Stage 1: builder ------------------------------------------------------
+# We use a builder stage to compile any C extensions (chromadb, sentence-
+# transformers pull in a few) and then copy just the site-packages into a
+# slim runtime image. Keeps the final image ~40% smaller.
+FROM python:3.11-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# Build deps for chromadb/onnxruntime/sentence-transformers.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        gcc \
+        g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /build
+
+# Copy requirements FIRST so pip layer caches unless requirements.txt changes.
+COPY requirements.txt .
+RUN pip install --user --no-cache-dir -r requirements.txt
+
+# --- Stage 2: runtime ------------------------------------------------------
+FROM python:3.11-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/root/.local/bin:${PATH}" \
+    # Where sentence-transformers caches its models. We volume-mount this
+    # in docker-compose so the ~80MB reranker download only happens ONCE.
+    HF_HOME=/root/.cache/huggingface
+
+# Runtime-only system libs (much smaller than build deps).
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        curl \
+        libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy the installed Python packages from the builder stage.
+COPY --from=builder /root/.local /root/.local
+
+WORKDIR /app
+
+# Copy application code. .dockerignore keeps .venv, data/, node_modules etc. out.
+COPY . .
+
+# Create data dirs so the app doesn't crash if the volume isn't mounted yet.
+RUN mkdir -p data/raw_pdfs data/parsed_md data/chroma_db
+
+EXPOSE 8000
+
+# Healthcheck lets docker-compose depends_on: condition: service_healthy work.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8000/api/health || exit 1
+
+# --workers 1 is intentional: the cross-encoder + Chroma client hold state
+# in memory. Scale horizontally by running more containers, not more workers.
+CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

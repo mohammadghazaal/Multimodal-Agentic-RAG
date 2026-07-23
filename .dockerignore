@@ -1,0 +1,42 @@
+# Keeps the build context small and the final image lean.
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node (frontend is built inside the frontend Dockerfile)
+web/node_modules/
+web/dist/
+
+# Data -- mounted as volumes, don't bake into the image
+data/raw_pdfs/*
+data/parsed_md/*
+data/chroma_db/*
+!data/raw_pdfs/.gitkeep
+!data/parsed_md/.gitkeep
+!data/chroma_db/.gitkeep
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Git
+.git/
+.gitignore
+
+# Docs / screenshots (not needed at runtime)
+screenshots/

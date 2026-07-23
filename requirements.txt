@@ -1,0 +1,37 @@
+# Core orchestration 
+llama-index-core>=0.11
+llama-parse>=0.5
+llama-index-embeddings-ollama>=0.3
+markitdown[all]
+
+# Retrieval
+chromadb>=0.5
+rank-bm25>=0.2.2
+sentence-transformers>=3.0
+
+# Generation 
+groq>=0.11
+
+#  API (FastAPI)
+fastapi>=0.115
+uvicorn[standard]>=0.32
+python-multipart>=0.0.12       # for Form/UploadFile handling
+
+# --- Frontend (Streamlit -- kept for local dev via `streamlit run app.py`) --
+streamlit>=1.38
+
+#  Utilities 
+pydantic>=2.7
+pydantic-settings>=2.4
+pypdf>=4.3
+numpy>=1.26
+python-dotenv>=1.0
+
+# Observability 
+structlog>=24.4                 # structured JSON logs with request context
+
+#  Eval (RAGAS) 
+# RAGAS uses langchain under the hood as an LLM abstraction for its judge model.
+ragas>=0.2
+datasets>=3.0
+langchain-groq>=0.2             # so RAGAS can use your existing Groq key

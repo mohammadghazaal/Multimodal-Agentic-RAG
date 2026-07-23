@@ -1,0 +1,174 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+    --bg:            #0F1117;
+    --surface:       #171A21;
+    --surface-alt:   #1E2129;
+    --border:        #2B2F3A;
+    --text:          #ECEEF1;
+    --text-muted:    #faf6f6;
+    --accent:        #10B981;
+    --accent-dim:    #0B4A36;
+    --secondary:     #5EEAD4;
+    --danger:        #E5626B;
+    --font-display:  'Space Grotesk', sans-serif;
+    --font-body:     'Inter', sans-serif;
+    --font-mono:     'JetBrains Mono', monospace;
+}
+
+.stApp {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+}
+
+section[data-testid="stSidebar"] {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+}
+
+h1, h2, h3, h4 {
+    font-family: var(--font-display) !important;
+    color: var(--text) !important;
+    letter-spacing: -0.01em;
+}
+
+h1 span.accent-underline {
+    color: var(--accent);
+}
+
+.citation-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-left: 2px solid var(--accent);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    text-decoration: none;
+    cursor: default;
+    margin: 2px 3px 2px 0;
+}
+.citation-chip .idx {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+div[data-testid="stChatMessage"] {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 4px 6px;
+}
+
+.chunk-card {
+    background: #262B36;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    color: #F5F6F8;
+}
+.chunk-card .meta {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: #C4C9D4;
+    margin-bottom: 6px;
+}
+.chunk-card .score {
+    color: #6EE7D8;
+    font-weight: 600;
+}
+.chunk-card code {
+    color: #FFD98E !important;
+    background: #1B1F29 !important;
+}
+
+.metric-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 8px 0; }
+.metric-badge {
+    background: var(--accent-dim);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text);
+    min-width: 68px;
+}
+.metric-badge .value {
+    display: block;
+    font-size: 12.5px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-top: 1px;
+}
+
+.stButton > button {
+    background: var(--surface-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: var(--font-body);
+}
+.stButton > button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+div[data-testid="stFileUploader"] {
+    background: var(--surface-alt);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    padding: 10px;
+}
+
+code {
+    color: var(--secondary) !important;
+    background: var(--surface-alt) !important;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.hero-banner {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--surface-alt) 75%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 18px;
+}
+.hero-banner h1 { margin: 0 0 4px 0 !important; }
+.hero-banner p { margin: 0; color: var(--text-muted); }
+
+div[data-testid="stToolbarActions"] { visibility: hidden; }
+button[data-testid="collapsedControl"] { visibility: visible !important; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+.chat-history-item {
+    display: block;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.chat-history-item.active {
+    background: var(--surface-alt);
+    color: var(--text);
+    border-left: 2px solid var(--accent);
+}
+
+@keyframes pulse-search {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+.searching-avatar {
+    animation: pulse-search 1s ease-in-out infinite;
+}

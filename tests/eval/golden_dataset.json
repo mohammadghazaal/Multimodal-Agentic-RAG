@@ -1,0 +1,22 @@
+[
+  {
+    "question": "What is the main topic of the document?",
+    "ground_truth_answer": "The document is about [replace with your doc's actual topic].",
+    "ground_truth_contexts": ["Paste a paragraph from your source PDF that answers this."]
+  },
+  {
+    "question": "Who are the authors listed?",
+    "ground_truth_answer": "The document lists [replace with real author names].",
+    "ground_truth_contexts": ["Paste the exact chunk with author names."]
+  },
+  {
+    "question": "Summarize the conclusion in one sentence.",
+    "ground_truth_answer": "Replace with your one-sentence summary of the conclusion.",
+    "ground_truth_contexts": ["Paste the concluding paragraph here."]
+  },
+  {
+    "question": "What is the meaning of life, the universe, and everything?",
+    "ground_truth_answer": "The document does not contain information about this topic.",
+    "ground_truth_contexts": []
+  }
+]

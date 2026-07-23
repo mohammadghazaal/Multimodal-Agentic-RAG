@@ -1,0 +1,85 @@
+# One command to rule them all:  docker compose up --build
+#
+# Services:
+#   ollama   -- serves the bge-m3 embedding model on :11434
+#   backend  -- FastAPI + our RAG pipeline on :8000
+#   frontend -- React (Vite) build served by nginx on :5173, proxies /api -> backend
+#
+# Volumes (data survives `docker compose down`):
+#   ollama_models     -- the ~2GB bge-m3 weights
+#   chroma_data       -- your vector DB + BM25 pickle
+#   hf_cache          -- cross-encoder reranker weights (~80MB) so cold-start is one-time
+#   raw_pdfs, parsed  -- user uploads and parsed markdown
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: rag-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+    # Pull bge-m3 the first time the container starts. `ollama serve` is the
+    # default; we wrap it so we can auto-pull the model after the server is up.
+    entrypoint: >
+      /bin/sh -c "
+      ollama serve &
+      SERVER_PID=$$!;
+      until ollama list >/dev/null 2>&1; do sleep 1; done;
+      ollama pull bge-m3 || true;
+      wait $$SERVER_PID
+      "
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.backend
+    container_name: rag-backend
+    ports:
+      - "8000:8000"
+    environment:
+      # Override the default localhost:11434 -- inside the compose network,
+      # Ollama is reachable as http://ollama:11434.
+      OLLAMA_BASE_URL: http://ollama:11434
+      # Secrets come from the .env file next to this compose file.
+      GROQ_API_KEY: ${GROQ_API_KEY}
+      LLAMA_CLOUD_API_KEY: ${LLAMA_CLOUD_API_KEY:-}
+      # Frontend origin so CORS lets it through.
+      CORS_ORIGINS: '["http://localhost:5173"]'
+      LOG_FORMAT: ${LOG_FORMAT:-json}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - chroma_data:/app/data/chroma_db
+      - raw_pdfs:/app/data/raw_pdfs
+      - parsed_md:/app/data/parsed_md
+      - hf_cache:/root/.cache/huggingface
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.frontend
+    container_name: rag-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  ollama_models:
+  chroma_data:
+  raw_pdfs:
+  parsed_md:
+  hf_cache:
